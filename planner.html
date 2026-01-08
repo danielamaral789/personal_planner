@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Planner Pessoal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="planner.css">
+</head>
+<body>
+
+    <!-- Navegação Superior -->
+    <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="planner-main-tab" data-bs-toggle="tab" data-bs-target="#planner-main" type="button" role="tab"><i class="fas fa-layer-group"></i> Planner</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="financeiro-tab" data-bs-toggle="tab" data-bs-target="#financeiro" type="button" role="tab"><i class="fas fa-wallet"></i> Financeiro</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="compras-tab" data-bs-toggle="tab" data-bs-target="#compras" type="button" role="tab"><i class="fas fa-shopping-basket"></i> Lista de compras</button>
+        </li>
+    </ul>
+
+    <!-- Conteúdo das Abas Principais -->
+    <div class="tab-content container-fluid" id="mainTabContent">
+        <div class="tab-pane fade show active h-100" id="planner-main" role="tabpanel">
+            <ul class="nav nav-tabs mt-3" id="plannerTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="daily-tab" data-bs-toggle="tab" data-bs-target="#daily" type="button" role="tab"><i class="fas fa-sun"></i> Diário</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="weekly-tab" data-bs-toggle="tab" data-bs-target="#weekly" type="button" role="tab"><i class="fas fa-calendar-week"></i> Semanal</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="monthly-tab" data-bs-toggle="tab" data-bs-target="#monthly" type="button" role="tab"><i class="fas fa-calendar-alt"></i> Mensal</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="yearly-tab" data-bs-toggle="tab" data-bs-target="#yearly" type="button" role="tab"><i class="fas fa-globe"></i> Anual</button>
+                </li>
+            </ul>
+
+            <div id="top-actions" class="container-fluid pt-3">
+                <div class="meta-line">
+                    <div class="meta-left">
+                        <span class="badge-soft" id="today-date"></span>
+                        <span id="last-saved">Ainda não salvo</span>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="tool-btn" id="toggle-focus"><i class="fas fa-bullseye"></i> Modo Foco</button>
+                        <button class="tool-btn" id="export-data"><i class="fas fa-file-export"></i> Exportar</button>
+                        <label class="tool-btn mb-0">
+                            <i class="fas fa-file-import"></i> Importar
+                            <input type="file" id="import-data" accept="application/json" hidden>
+                        </label>
+                        <button class="tool-btn" id="clear-week"><i class="fas fa-eraser"></i> Limpar Semana</button>
+                        <button class="tool-btn" id="clear-month"><i class="fas fa-eraser"></i> Limpar Mês</button>
+                    </div>
+                </div>
+                <div class="meta-line mt-2">
+                    <div class="meta-left">
+                        <button class="tool-btn" id="month-prev"><i class="fas fa-chevron-left"></i></button>
+                        <span class="badge-soft" id="month-title"></span>
+                        <button class="tool-btn" id="month-next"><i class="fas fa-chevron-right"></i></button>
+                        <button class="tool-btn" id="month-today"><i class="fas fa-calendar-day"></i> Mês atual</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conteúdo das Abas do Planner -->
+            <div class="tab-content container-fluid" id="plannerTabContent">
+
+                <!-- Aba Diária -->
+                <div class="tab-pane fade show active h-100" id="daily" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card-panel mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h4 class="section-title mb-0">Planejamento de Hoje</h4>
+                            <div class="d-flex align-items-center gap-2">
+                                <button class="tool-btn" id="day-prev"><i class="fas fa-chevron-left"></i></button>
+                                <button class="tool-btn" id="day-today"><i class="fas fa-calendar-day"></i> Hoje</button>
+                                <button class="tool-btn" id="day-next"><i class="fas fa-chevron-right"></i></button>
+                                <span class="clock-display" id="daily-clock">--:--:--</span>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="sub-panel">
+                                    <label class="form-label fw-semibold">Top 3 prioridades</label>
+                                    <div id="daily-top3-list"></div>
+                                    <button class="tool-btn" id="daily-top3-add"><i class="fas fa-plus"></i> Nova tarefa</button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="sub-panel">
+                                    <label class="form-label fw-semibold">Tarefas rápidas</label>
+                                    <div id="daily-quick-list"></div>
+                                    <button class="tool-btn" id="daily-quick-add"><i class="fas fa-plus"></i> Nova tarefa</button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="sub-panel">
+                                    <label class="form-label fw-semibold">Lista geral</label>
+                                    <div id="daily-blocks-list"></div>
+                                    <button class="tool-btn" id="daily-blocks-add"><i class="fas fa-plus"></i> Nova tarefa</button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Notas / reflexões</label>
+                                <textarea id="daily-notes" class="planner-area" placeholder="Observações importantes"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card-panel">
+                        <h4 class="section-title">Checklist do Dia</h4>
+                        <div id="daily-recurring-list"></div>
+                        <button class="tool-btn mb-2" id="recurring-manage"><i class="fas fa-list"></i> Gerenciar recorrentes</button>
+                        <div class="checklist-input">
+                            <input id="daily-recurring-input" type="text" placeholder="Novo recorrente...">
+                            <button class="tool-btn" id="daily-recurring-add"><i class="fas fa-plus"></i> Adicionar</button>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap mt-2" id="recurring-weekdays">
+                            <label class="badge-soft"><input type="checkbox" value="1"> Seg</label>
+                            <label class="badge-soft"><input type="checkbox" value="2"> Ter</label>
+                            <label class="badge-soft"><input type="checkbox" value="3"> Qua</label>
+                            <label class="badge-soft"><input type="checkbox" value="4"> Qui</label>
+                            <label class="badge-soft"><input type="checkbox" value="5"> Sex</label>
+                            <label class="badge-soft"><input type="checkbox" value="6"> Sáb</label>
+                            <label class="badge-soft"><input type="checkbox" value="7"> Dom</label>
+                        </div>
+                        <div class="recurring-shortcuts">
+                            <button class="tool-btn" id="recurring-all">Todos os dias</button>
+                            <button class="tool-btn" id="recurring-weekdays-btn">Dias úteis</button>
+                        </div>
+                    </div>
+                    <div class="card-panel mt-4">
+                        <h4 class="section-title">Agenda do Dia</h4>
+                        <div id="daily-agenda"></div>
+                    </div>
+                    <div class="card-panel mt-4">
+                        <h4 class="section-title">Pendentes anteriores</h4>
+                        <div id="daily-overdue"></div>
+                    </div>
+                    <div class="card-panel mt-4">
+                        <h4 class="section-title">Previsão do Tempo</h4>
+                        <div class="weather-block">
+                            <div class="weather-toolbar">
+                                <input id="weather-city-input" class="form-control" type="text" placeholder="Adicionar cidade...">
+                                <button class="tool-btn" id="weather-search"><i class="fas fa-search"></i> Buscar</button>
+                            </div>
+                            <div id="weather-results" class="weather-results"></div>
+                            <div class="d-flex gap-2 align-items-center flex-wrap">
+                                <select id="weather-city-select" class="form-select"></select>
+                                <button class="tool-btn" id="weather-remove"><i class="fas fa-trash"></i> Remover</button>
+                            </div>
+                            <div id="weather-status" class="section-subtitle"></div>
+                            <div id="weather-cards" class="weather-cards"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba Semanal -->
+        <div class="tab-pane fade h-100" id="weekly" role="tabpanel">
+            <div class="card-panel mb-4">
+                <h4 class="section-title">Metas da Semana</h4>
+                <textarea id="txt-weekly" class="planner-area" placeholder="Quais são os focos desta semana?"></textarea>
+            </div>
+            <div class="week-header">
+                <button class="tool-btn" id="weekly-prev"><i class="fas fa-chevron-left"></i></button>
+                <div class="text-center">
+                    <h5 class="section-title mb-0">Semana atual</h5>
+                    <div class="section-subtitle" id="weekly-range"></div>
+                </div>
+                <button class="tool-btn" id="weekly-next"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="week-grid">
+                <div class="card-panel weekly-day">
+                    <div class="week-day-title">
+                        <h5 class="section-title mb-0">Segunda</h5>
+                        <span class="week-day-date" id="weekly-mon-date"></span>
+                    </div>
+                    <div id="weekly-mon-list" class="weekly-task-list"></div>
+                    <button class="tool-btn" id="weekly-mon-add"><i class="fas fa-plus"></i> Nova tarefa</button>
+                </div>
+                <div class="card-panel weekly-day">
+                    <div class="week-day-title">
+                        <h5 class="section-title mb-0">Terça</h5>
+                        <span class="week-day-date" id="weekly-tue-date"></span>
+                    </div>
+                    <div id="weekly-tue-list" class="weekly-task-list"></div>
+                    <button class="tool-btn" id="weekly-tue-add"><i class="fas fa-plus"></i> Nova tarefa</button>
+                </div>
+                <div class="card-panel weekly-day">
+                    <div class="week-day-title">
+                        <h5 class="section-title mb-0">Quarta</h5>
+                        <span class="week-day-date" id="weekly-wed-date"></span>
+                    </div>
+                    <div id="weekly-wed-list" class="weekly-task-list"></div>
+                    <button class="tool-btn" id="weekly-wed-add"><i class="fas fa-plus"></i> Nova tarefa</button>
+                </div>
+                <div class="card-panel weekly-day">
+                    <div class="week-day-title">
+                        <h5 class="section-title mb-0">Quinta</h5>
+                        <span class="week-day-date" id="weekly-thu-date"></span>
+                    </div>
+                    <div id="weekly-thu-list" class="weekly-task-list"></div>
+                    <button class="tool-btn" id="weekly-thu-add"><i class="fas fa-plus"></i> Nova tarefa</button>
+                </div>
+                <div class="card-panel weekly-day">
+                    <div class="week-day-title">
+                        <h5 class="section-title mb-0">Sexta</h5>
+                        <span class="week-day-date" id="weekly-fri-date"></span>
+                    </div>
+                    <div id="weekly-fri-list" class="weekly-task-list"></div>
+                    <button class="tool-btn" id="weekly-fri-add"><i class="fas fa-plus"></i> Nova tarefa</button>
+                </div>
+                <div class="card-panel weekly-day">
+                    <div class="week-day-title">
+                        <h5 class="section-title mb-0">Sábado</h5>
+                        <span class="week-day-date" id="weekly-sat-date"></span>
+                    </div>
+                    <div id="weekly-sat-list" class="weekly-task-list"></div>
+                    <button class="tool-btn" id="weekly-sat-add"><i class="fas fa-plus"></i> Nova tarefa</button>
+                </div>
+                <div class="card-panel weekly-day">
+                    <div class="week-day-title">
+                        <h5 class="section-title mb-0">Domingo</h5>
+                        <span class="week-day-date" id="weekly-sun-date"></span>
+                    </div>
+                    <div id="weekly-sun-list" class="weekly-task-list"></div>
+                    <button class="tool-btn" id="weekly-sun-add"><i class="fas fa-plus"></i> Nova tarefa</button>
+                </div>
+            </div>
+            <div class="card-panel mt-4">
+                <h4 class="section-title">Resumo da Próxima Semana</h4>
+                <div id="weekly-next-summary"></div>
+            </div>
+        </div>
+
+        <!-- Aba Mensal -->
+        <div class="tab-pane fade h-100" id="monthly" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="calendar-panel">
+                        <div class="calendar-grid" id="calendar-grid"></div>
+                    </div>
+                    <p class="section-subtitle mt-2">Clique em um dia para adicionar tarefas ou eventos.</p>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card-panel mb-4">
+                        <h4 class="section-title">Visão do Mês</h4>
+                        <textarea id="txt-monthly" class="planner-area" placeholder="Planejamento mensal..."></textarea>
+                    </div>
+                    <div class="card-panel">
+                        <h4 class="section-title">Checklist do Mês</h4>
+                        <div id="monthly-checklist"></div>
+                        <div class="checklist-input">
+                            <input id="new-monthly-item" type="text" placeholder="Nova tarefa do mês...">
+                            <button class="tool-btn" id="add-monthly"><i class="fas fa-plus"></i> Adicionar</button>
+                        </div>
+                    </div>
+                    <div class="card-panel mt-4">
+                        <h4 class="section-title">Resumo do Mês</h4>
+                        <div id="monthly-summary"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba Anual -->
+        <div class="tab-pane fade h-100" id="yearly" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card-panel mb-4">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <h4 class="section-title mb-0">Objetivos do Ano</h4>
+                            <div class="d-flex gap-2 align-items-center">
+                                <button class="tool-btn" id="year-prev"><i class="fas fa-chevron-left"></i></button>
+                                <span class="badge-soft" id="year-title"></span>
+                                <button class="tool-btn" id="year-next"><i class="fas fa-chevron-right"></i></button>
+                                <button class="tool-btn" id="year-current"><i class="fas fa-calendar-day"></i> Ano atual</button>
+                            </div>
+                        </div>
+                        <textarea id="txt-yearly" class="planner-area" placeholder="Onde você quer estar no final do ano?"></textarea>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card-panel">
+                        <h4 class="section-title">Macrochecklist</h4>
+                        <div id="yearly-task-list"></div>
+                        <button class="tool-btn" id="yearly-add"><i class="fas fa-plus"></i> Nova tarefa</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade h-100" id="financeiro" role="tabpanel">
+            <div class="card-panel mt-4 finance-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <h4 class="section-title mb-0">Financeiro</h4>
+                    <div class="d-flex gap-2 align-items-center flex-wrap">
+                        <button class="tool-btn" id="finance-prev"><i class="fas fa-chevron-left"></i></button>
+                        <span class="badge-soft" id="finance-month-title"></span>
+                        <button class="tool-btn" id="finance-next"><i class="fas fa-chevron-right"></i></button>
+                        <button class="tool-btn" id="finance-today"><i class="fas fa-calendar-day"></i> Mês atual</button>
+                        <button class="tool-btn" id="finance-entry-open"><i class="fas fa-plus"></i> Novo lançamento</button>
+                    </div>
+                </div>
+                <div class="finance-summary mt-3">
+                    <div class="stat-pill">Entradas: <strong id="finance-month-income">R$ 0,00</strong></div>
+                    <div class="stat-pill">Saídas projetadas: <strong id="finance-month-projected">R$ 0,00</strong></div>
+                    <div class="stat-pill">Saídas realizadas: <strong id="finance-month-realized">R$ 0,00</strong></div>
+                    <div class="stat-pill">Pendente: <strong id="finance-month-pending">R$ 0,00</strong></div>
+                </div>
+            </div>
+
+            <ul class="nav nav-tabs mt-4" id="financeTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="finance-daily-tab" data-bs-toggle="tab" data-bs-target="#finance-daily" type="button" role="tab"><i class="fas fa-receipt"></i> Dia a dia</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="finance-plan-tab" data-bs-toggle="tab" data-bs-target="#finance-plan" type="button" role="tab"><i class="fas fa-chart-line"></i> Planejamento</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="finance-report-tab" data-bs-toggle="tab" data-bs-target="#finance-report" type="button" role="tab"><i class="fas fa-file-alt"></i> Relatório</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="financeTabContent">
+                <div class="tab-pane fade show active" id="finance-daily" role="tabpanel">
+                    <div class="row g-4 mt-1">
+                        <div class="col-lg-4">
+                            <div class="card-panel finance-sticky">
+                                <h5 class="section-title">Contas recorrentes do mês</h5>
+                                <div id="finance-recurring-month-list"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-8">
+                            <div class="card-panel mb-4">
+                                <h5 class="section-title">Entradas do mês</h5>
+                                <div id="finance-income-list"></div>
+                            </div>
+                            <div class="card-panel mb-4">
+                                <h5 class="section-title">Gastos do mês</h5>
+                                <div id="finance-expense-list"></div>
+                            </div>
+                            <div class="card-panel mb-4">
+                                <h5 class="section-title">Parcelas no cartão (mês)</h5>
+                                <div id="finance-installment-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="finance-plan" role="tabpanel">
+                    <div class="row g-4 mt-1">
+                        <div class="col-lg-6">
+                            <div class="card-panel mb-4">
+                                <h5 class="section-title">Entradas e saídas</h5>
+                                <div id="finance-inout-summary"></div>
+                            </div>
+                            <div class="card-panel mb-4">
+                                <h5 class="section-title">Prévia do próximo mês</h5>
+                                <div id="finance-next-month-preview"></div>
+                            </div>
+                            <div class="card-panel mb-4">
+                                <h5 class="section-title">Gasto nos próximos meses</h5>
+                                <div id="finance-spent-forecast"></div>
+                            </div>
+                            <div class="card-panel">
+                                <h5 class="section-title">Estimativa de poupança</h5>
+                                <div id="finance-savings-list"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card-panel mb-4">
+                                <h5 class="section-title">Faturas de cartão estimadas</h5>
+                                <div id="finance-card-forecast"></div>
+                            </div>
+                            <div class="card-panel">
+                                <h5 class="section-title">Comprovantes do mês</h5>
+                                <div id="finance-receipts-list"></div>
+                            </div>
+                            <div class="card-panel mt-4">
+                                <h5 class="section-title">Financiamentos em andamento</h5>
+                                <div id="finance-financing-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="finance-report" role="tabpanel">
+                    <div class="card-panel mt-4">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                            <h5 class="section-title mb-0">Relatório Financeiro</h5>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button class="tool-btn" id="finance-report-prev"><i class="fas fa-chevron-left"></i></button>
+                                <span class="badge-soft" id="finance-report-month"></span>
+                                <button class="tool-btn" id="finance-report-next"><i class="fas fa-chevron-right"></i></button>
+                                <button class="tool-btn" id="finance-report-today"><i class="fas fa-calendar-day"></i> Mês atual</button>
+                                <button class="tool-btn" id="finance-report-generate"><i class="fas fa-filter"></i> Gerar relatório</button>
+                                <button class="tool-btn" id="finance-report-export"><i class="fas fa-file-pdf"></i> Exportar PDF</button>
+                            </div>
+                        </div>
+                        <div class="section-subtitle mt-2" id="finance-report-range"></div>
+                    </div>
+
+                    <div class="card-panel mt-4" id="finance-report-content">
+                        <div class="row g-4">
+                            <div class="col-lg-6">
+                                <h5 class="section-title">Entradas</h5>
+                                <div id="finance-report-incomes"></div>
+                            </div>
+                            <div class="col-lg-6">
+                                <h5 class="section-title">Gastos (sem cartões)</h5>
+                                <div id="finance-report-expenses"></div>
+                            </div>
+                        </div>
+                        <div class="card-panel mt-4">
+                            <h5 class="section-title">Cartões e itens</h5>
+                            <div id="finance-report-cards"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade h-100" id="compras" role="tabpanel">
+            <div class="card-panel mt-4">
+                <h4 class="section-title">Lista de compras</h4>
+                <p class="section-subtitle">Crie listas por tipo (Mercado, Amazon, etc.).</p>
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold" for="shopping-list-name">Nome da lista</label>
+                        <input id="shopping-list-name" class="form-control" type="text" placeholder="Ex.: Mercado, Amazon, Farmácia">
+                    </div>
+                    <div class="col-md-4">
+                        <button class="tool-btn w-100" id="shopping-list-add"><i class="fas fa-plus"></i> Criar lista</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-panel mt-4">
+                <div id="shopping-lists"></div>
+            </div>
+            <datalist id="shopping-suggestions"></datalist>
+        </div>
+    </div>
+
+    <div class="modal fade" id="taskModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="taskModalHeading">Detalhes da tarefa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="section-subtitle" id="taskModalDate"></p>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="taskModalTitle">Título</label>
+                        <input id="taskModalTitle" class="form-control" type="text" placeholder="Nome da tarefa">
+                    </div>
+                    <div class="task-time-inputs mb-3">
+                        <input id="taskModalStart" class="form-control" type="time" placeholder="Início">
+                        <input id="taskModalEnd" class="form-control" type="time" placeholder="Fim">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="taskModalDesc">Descrição</label>
+                        <textarea id="taskModalDesc" class="form-control" rows="4" placeholder="Detalhes da tarefa..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="taskModalImages">Imagens</label>
+                        <input id="taskModalImages" class="form-control" type="file" accept="image/*" multiple>
+                    </div>
+                    <div class="task-modal-preview" id="taskModalPreview"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="tool-btn" data-bs-dismiss="modal">Fechar</button>
+                    <button class="tool-btn" id="taskModalEdit"><i class="fas fa-pen"></i> Editar</button>
+                    <button class="tool-btn" id="taskModalSave"><i class="fas fa-save"></i> Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="createTaskModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createTaskModalTitle">Nova tarefa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="createTaskText">Tarefa</label>
+                        <input id="createTaskText" class="form-control" type="text" placeholder="Ex.: reunião, academia, revisar relatório">
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="createTaskDate">Data</label>
+                            <input id="createTaskDate" class="form-control" type="date">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="createTaskStart">Início</label>
+                            <input id="createTaskStart" class="form-control" type="time">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" for="createTaskEnd">Fim</label>
+                            <input id="createTaskEnd" class="form-control" type="time">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="createTaskCategory">Tipo</label>
+        <select id="createTaskCategory" class="form-select">
+            <option value="top3">Top 3</option>
+            <option value="quick">Tarefa rápida</option>
+            <option value="blocks">Blocos do dia</option>
+            <option value="weekly">Semanal</option>
+            <option value="calendar">Agenda</option>
+            <option value="yearly">Anual</option>
+        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="tool-btn" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="tool-btn" id="createTaskSave"><i class="fas fa-plus"></i> Criar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="financePaymentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Registrar pagamento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="section-subtitle" id="finance-payment-info"></p>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="finance-payment-amount">Valor pago</label>
+                        <input id="finance-payment-amount" class="form-control" type="number" step="0.01" min="0" placeholder="0,00">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="finance-payment-file">Comprovante (opcional)</label>
+                        <input id="finance-payment-file" class="form-control" type="file" accept="image/*,application/pdf">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="tool-btn" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="tool-btn" id="finance-payment-save"><i class="fas fa-check"></i> Salvar pagamento</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="financeRecurringEditModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar recorrente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold" for="finance-recurring-edit-name">Nome da conta</label>
+                            <input id="finance-recurring-edit-name" class="form-control" type="text">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="finance-recurring-edit-amount">Valor</label>
+                            <input id="finance-recurring-edit-amount" class="form-control" type="number" step="0.01" min="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="finance-recurring-edit-day">Dia de vencimento</label>
+                            <input id="finance-recurring-edit-day" class="form-control" type="number" min="1" max="31" step="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="finance-recurring-edit-start">Início</label>
+                            <input id="finance-recurring-edit-start" class="form-control" type="date">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="finance-recurring-edit-end">Término (opcional)</label>
+                            <input id="finance-recurring-edit-end" class="form-control" type="date">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="finance-recurring-edit-total">Total de meses (opcional)</label>
+                            <input id="finance-recurring-edit-total" class="form-control" type="number" min="1" step="1">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="tool-btn" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="tool-btn" id="finance-recurring-edit-save"><i class="fas fa-save"></i> Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="financeEntryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Novo lançamento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="finance-entry-type">Tipo</label>
+                        <select id="finance-entry-type" class="form-select">
+                            <option value="income">Entrada</option>
+                            <option value="expense">Gasto</option>
+                            <option value="installment">Gasto parcelado</option>
+                            <option value="recurring">Conta recorrente</option>
+                            <option value="card">Cartão de crédito</option>
+                        </select>
+                    </div>
+
+                    <div class="finance-entry-section" data-entry="income">
+                        <h6 class="section-subtitle">Cadastro de entrada</h6>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold" for="finance-income-desc">Descrição</label>
+                                <input id="finance-income-desc" class="form-control" type="text" placeholder="Ex.: salário, comissão, reembolso">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="finance-income-amount">Valor</label>
+                                <input id="finance-income-amount" class="form-control" type="number" step="0.01" min="0" placeholder="0,00">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="finance-income-date">Data</label>
+                                <input id="finance-income-date" class="form-control" type="date">
+                            </div>
+                        </div>
+                        <button class="tool-btn mt-3" id="finance-income-add"><i class="fas fa-plus"></i> Adicionar entrada</button>
+                    </div>
+
+                    <div class="finance-entry-section d-none" data-entry="expense">
+                        <h6 class="section-subtitle">Cadastro de gasto</h6>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold" for="finance-expense-desc">Descrição</label>
+                                <input id="finance-expense-desc" class="form-control" type="text" placeholder="Ex.: almoço, farmácia, combustível">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="finance-expense-amount">Valor</label>
+                                <input id="finance-expense-amount" class="form-control" type="number" step="0.01" min="0" placeholder="0,00">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="finance-expense-date">Data</label>
+                                <input id="finance-expense-date" class="form-control" type="date">
+                            </div>
+                        </div>
+                        <button class="tool-btn mt-3" id="finance-expense-add"><i class="fas fa-plus"></i> Adicionar gasto</button>
+                    </div>
+
+                    <div class="finance-entry-section d-none" data-entry="installment">
+                        <h6 class="section-subtitle">Cadastro de gasto parcelado</h6>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold" for="finance-install-desc">Descrição</label>
+                                <input id="finance-install-desc" class="form-control" type="text" placeholder="Ex.: notebook, curso, eletrodoméstico">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold" for="finance-install-total">Valor total</label>
+                                <input id="finance-install-total" class="form-control" type="number" step="0.01" min="0" placeholder="0,00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold" for="finance-install-count">Parcelas</label>
+                                <input id="finance-install-count" class="form-control" type="number" min="2" step="1" placeholder="Ex.: 6">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold" for="finance-install-date">Data da compra</label>
+                                <input id="finance-install-date" class="form-control" type="date">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold" for="finance-install-card">Cartão</label>
+                                <select id="finance-install-card" class="form-select"></select>
+                            </div>
+                        </div>
+                        <button class="tool-btn mt-3" id="finance-install-add"><i class="fas fa-plus"></i> Adicionar parcelado</button>
+                    </div>
+
+                    <div class="finance-entry-section d-none" data-entry="recurring">
+                        <h6 class="section-subtitle">Cadastro de conta recorrente</h6>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold" for="finance-recurring-name">Nome da conta</label>
+                                <input id="finance-recurring-name" class="form-control" type="text" placeholder="Ex.: aluguel, internet, streaming">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="finance-recurring-amount">Valor</label>
+                                <input id="finance-recurring-amount" class="form-control" type="number" step="0.01" min="0" placeholder="0,00">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="finance-recurring-day">Dia de vencimento</label>
+                                <input id="finance-recurring-day" class="form-control" type="number" min="1" max="31" step="1" placeholder="Ex.: 10">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="finance-recurring-start">Início</label>
+                                <input id="finance-recurring-start" class="form-control" type="date">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="finance-recurring-end">Término (opcional)</label>
+                                <input id="finance-recurring-end" class="form-control" type="date">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="finance-recurring-total">Total de meses (opcional)</label>
+                                <input id="finance-recurring-total" class="form-control" type="number" min="1" step="1" placeholder="Ex.: 24">
+                            </div>
+                        </div>
+                        <button class="tool-btn mt-3" id="finance-recurring-add"><i class="fas fa-plus"></i> Adicionar recorrente</button>
+                        <div class="mt-3">
+                            <h6 class="section-subtitle">Recorrentes cadastradas</h6>
+                            <div id="finance-recurring-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="finance-entry-section d-none" data-entry="card">
+                        <h6 class="section-subtitle">Cartões de crédito</h6>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold" for="finance-card-name">Nome do cartão</label>
+                                <input id="finance-card-name" class="form-control" type="text" placeholder="Ex.: Nubank, Inter, Itaú">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="finance-card-close">Fechamento (dia)</label>
+                                <input id="finance-card-close" class="form-control" type="number" min="1" max="31" step="1" placeholder="Ex.: 5">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" for="finance-card-due">Vencimento (dia)</label>
+                                <input id="finance-card-due" class="form-control" type="number" min="1" max="31" step="1" placeholder="Ex.: 12">
+                            </div>
+                        </div>
+                        <button class="tool-btn mt-3" id="finance-card-add"><i class="fas fa-plus"></i> Adicionar cartão</button>
+                        <div class="mt-3">
+                            <h6 class="section-subtitle">Cartões cadastrados</h6>
+                            <div id="finance-card-list"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="tool-btn" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="financeReportModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Gerar relatório</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label fw-semibold" for="finance-report-month-input">Escolha o mês</label>
+                    <input id="finance-report-month-input" class="form-control" type="month">
+                </div>
+                <div class="modal-footer">
+                    <button class="tool-btn" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="tool-btn" id="finance-report-apply"><i class="fas fa-check"></i> Gerar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="financeReceiptModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Comprovante</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="finance-receipt-body"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="tool-btn" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="recurringModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Recorrentes</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="recurring-manager-list"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="tool-btn" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Indicador de Salvamento -->
+    <div id="save-status"><i class="fas fa-check"></i> Salvo</div>
+    <button class="tool-btn" id="exit-focus"><i class="fas fa-times"></i> Sair do foco</button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Lógica da Aplicação -->
+    <script src="planner.js"></script>
+</body>
+</html>
